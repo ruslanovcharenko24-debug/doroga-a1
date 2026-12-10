@@ -7,7 +7,7 @@ const questions = JSON.parse(readFileSync(join(root, "public/data/questions.json
 const verbal = JSON.parse(readFileSync(join(root, "public/data/verbal.json"), "utf8"));
 const cats = ["rules", "signs", "speed", "priority", "alertness", "hazard", "vehicle", "moto", "legal", "firstaid"];
 const signs = new Set([
-  "stop", "yield", "no-entry", "no-left", "no-right", "no-overtaking", "no-parking", "clearway", "end-limit", "rural-speed",
+  "stop", "yield", "no-entry", "no-left", "no-right", "no-overtaking", "no-parking", "clearway", "rural-speed",
   "keep-left", "keep-right", "ahead-only", "turn-left", "turn-right", "roundabout", "no-pedestrians", "no-cycles", "one-way",
   "motorway", "end-motorway", "national", "parking", "hospital", "bus-lane", "w-roundabout", "w-bend-l", "w-bend-r", "w-double",
   "w-crossroads", "w-side-l", "w-side-r", "w-slippery", "w-children", "w-pedestrians", "w-lights", "w-works", "w-two-way",

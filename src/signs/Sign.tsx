@@ -50,11 +50,11 @@ function renderSign(id: string, size: number) {
         </svg>
       );
     case "no-entry":
-      return disc(
-        size,
-        <>
-          <rect x="18" y="42" width="64" height="16" rx="2" fill="#d12026" />
-        </>,
+      return (
+        <svg width={size} height={size} viewBox="0 0 100 100" role="img">
+          <circle cx="50" cy="50" r="46" fill="#d12026" />
+          <rect x="18" y="41" width="64" height="18" rx="2" fill="#fff" />
+        </svg>
       );
     case "no-left":
       return banArrow(size, "left");
@@ -73,23 +73,17 @@ function renderSign(id: string, size: number) {
     case "no-parking":
       return (
         <svg width={size} height={size} viewBox="0 0 100 100" role="img">
-          <circle cx="50" cy="50" r="46" fill="#0b67b3" stroke="#d12026" strokeWidth="7" />
-          <line x1="22" y1="78" x2="78" y2="22" stroke="#d12026" strokeWidth="8" />
+          <circle cx="50" cy="50" r="46" fill="#fff" stroke="#d12026" strokeWidth="8" />
+          <text x="50" y="67" textAnchor="middle" fontFamily="system-ui" fontSize="50" fontWeight="800" fill="#161616">P</text>
+          <line x1="22" y1="22" x2="78" y2="78" stroke="#d12026" strokeWidth="8" />
         </svg>
       );
     case "clearway":
       return (
         <svg width={size} height={size} viewBox="0 0 100 100" role="img">
-          <circle cx="50" cy="50" r="46" fill="#0b67b3" stroke="#d12026" strokeWidth="7" />
+          <circle cx="50" cy="50" r="46" fill="#fff" stroke="#d12026" strokeWidth="8" />
           <line x1="24" y1="24" x2="76" y2="76" stroke="#d12026" strokeWidth="8" />
           <line x1="76" y1="24" x2="24" y2="76" stroke="#d12026" strokeWidth="8" />
-        </svg>
-      );
-    case "end-limit":
-      return (
-        <svg width={size} height={size} viewBox="0 0 100 100" role="img">
-          <circle cx="50" cy="50" r="46" fill="#fff" stroke="#161616" strokeWidth="4" />
-          <line x1="22" y1="78" x2="78" y2="22" stroke="#161616" strokeWidth="8" />
         </svg>
       );
     case "rural-speed":
@@ -159,8 +153,7 @@ function renderSign(id: string, size: number) {
       return (
         <svg width={size} height={size * 0.72} viewBox="0 0 120 86" role="img">
           <rect x="3" y="3" width="114" height="80" rx="6" fill="#0b67b3" />
-          <rect x="52" y="18" width="16" height="50" fill="#fff" />
-          <rect x="36" y="34" width="48" height="16" fill="#fff" />
+          <text x="60" y="66" textAnchor="middle" fontFamily="system-ui" fontSize="56" fontWeight="800" fill="#fff">H</text>
         </svg>
       );
     case "bus-lane":
@@ -229,7 +222,16 @@ function renderSign(id: string, size: number) {
         </>,
       );
     case "w-works":
-      return diamond(size, <path d="M32 66 L50 34 L68 66 Z" fill="none" stroke="#161616" strokeWidth="4" />);
+      return diamond(
+        size,
+        <>
+          <circle cx="44" cy="34" r="5" fill="#161616" />
+          <path d="M44 40 L40 56 L32 68 M40 56 L48 68 M43 45 L56 52" stroke="#161616" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M56 52 L62 66" stroke="#161616" strokeWidth="3" />
+          <path d="M58 68 L72 68 L66 60 Z" fill="#161616" />
+        </>,
+        "#ff7f00",
+      );
     case "w-two-way":
       return diamond(
         size,
@@ -290,10 +292,10 @@ function disc(size: number, children: ReactNode) {
   );
 }
 
-function diamond(size: number, children: ReactNode) {
+function diamond(size: number, children: ReactNode, fill = "#f5c518") {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" role="img">
-      <polygon points="50,5 95,50 50,95 5,50" fill="#f5c518" stroke="#161616" strokeWidth="4" strokeLinejoin="round" />
+      <polygon points="50,5 95,50 50,95 5,50" fill={fill} stroke="#161616" strokeWidth="4" strokeLinejoin="round" />
       {children}
     </svg>
   );
