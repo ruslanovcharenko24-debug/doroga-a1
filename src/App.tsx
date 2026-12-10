@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Categories, Glossary, More, SignAtlas } from "./components/Extra";
+import { ExamSetup } from "./components/ExamSetup";
 import { Home } from "./components/Home";
 import { Instructor } from "./components/Instructor";
 import { Quiz } from "./components/Quiz";
@@ -9,6 +10,7 @@ import {
   applyAnswer,
   freshProgress,
   isCategory,
+  instantFeedback,
   isProgress,
   makeSession,
   mistakeIds,
@@ -29,7 +31,7 @@ import {
 } from "./lib/engine";
 import { downloadProgress, loadProgress, saveProgress } from "./lib/storage";
 
-type Screen = "home" | "quiz" | "results" | "review" | "stats" | "instructor" | "signs" | "more" | "glossary" | "categories";
+type Screen = "home" | "examsetup" | "quiz" | "results" | "review" | "stats" | "instructor" | "signs" | "more" | "glossary" | "categories";
 
 export function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
@@ -90,7 +92,7 @@ export function App() {
   }, []);
 
   const start = useCallback(
-    (mode: QuizMode, category?: string, count?: number | "all") => {
+    (mode: QuizMode, category?: string, count?: number | "all", instant = true) => {
       if (!questions.length) return;
       const rng = mulberry32((Date.now() ^ questions.length) >>> 0);
       let ids: string[] = [];
@@ -108,7 +110,7 @@ export function App() {
         setToast(mode === "mistakes" ? "Ошибок пока нет — это хороший знак." : mode === "bookmarks" ? "Закладок пока нет." : "В этом разделе нет вопросов.");
         return;
       }
-      const session = makeSession(mode, ids, questions, category);
+      const session = makeSession(mode, ids, questions, category, instant);
       patch((prev) => ({ ...prev, session }));
       setScreen("quiz");
     },
@@ -123,7 +125,8 @@ export function App() {
       if (!prev.session || prev.session.submitted) return prev;
       let stats = prev.stats;
       let streak = prev.streak;
-      if (prev.session.mode === "exam") {
+      if (prev.session.mode === "exam" && !instantFeedback(prev.session)) {
+        // Instant-check exams already record each answer when it is tapped.
         stats = { ...stats };
         prev.session.items.forEach((item, i) => {
           const q = byId.get(item.qid);
@@ -169,7 +172,7 @@ export function App() {
     const q = byId.get(item.qid);
     if (!q) return;
     const original = item.order[displayIndex];
-    if (session.mode !== "exam" && session.locked[session.index]) return;
+    if (instantFeedback(session) && session.locked[session.index]) return;
     patch((prev) => {
       if (!prev.session) return prev;
       const answers = [...prev.session.answers];
@@ -177,7 +180,7 @@ export function App() {
       answers[prev.session.index] = original;
       let stats = prev.stats;
       let streak = prev.streak;
-      if (prev.session.mode !== "exam") {
+      if (instantFeedback(prev.session)) {
         locked[prev.session.index] = true;
         const question = byId.get(prev.session.items[prev.session.index].qid);
         if (question) {
@@ -250,10 +253,16 @@ export function App() {
           <Home
             progress={progress}
             questions={questions}
-            onStart={(mode, category) => start(mode, category, 20)}
+            onStart={(mode, category) => (mode === "exam" ? setScreen("examsetup") : start(mode, category, 20))}
             onResume={() => setScreen("quiz")}
             onReviewLast={() => setScreen("review")}
             onOpen={setScreen}
+          />
+        ) : null}
+        {screen === "examsetup" ? (
+          <ExamSetup
+            onStart={(instant) => start("exam", undefined, undefined, instant)}
+            onBack={() => setScreen("home")}
           />
         ) : null}
         {screen === "quiz" && progress.session && !progress.session.submitted ? (
@@ -292,7 +301,11 @@ export function App() {
             questions={questions}
             onReview={() => setScreen("review")}
             onHome={() => setScreen("home")}
-            onAgain={() => start(progress.session!.mode, progress.session!.category, progress.session!.mode === "category" ? progress.session!.items.length : undefined)}
+            onAgain={() =>
+              progress.session!.mode === "exam"
+                ? setScreen("examsetup")
+                : start(progress.session!.mode, progress.session!.category, progress.session!.mode === "category" ? progress.session!.items.length : undefined)
+            }
           />
         ) : null}
         {screen === "review" && progress.session ? (

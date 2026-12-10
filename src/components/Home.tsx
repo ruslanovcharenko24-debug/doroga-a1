@@ -86,7 +86,7 @@ export function Home({
         <Ring score={score} />
       </section>
       <p className="fine muted" style={{ margin: 0 }}>
-        {readinessLabel(score)}. Настоящий Driver Theory Test категории A: 40 вопросов, 45 минут, сдать нужно 35. Разбор в пробном экзамене — после сдачи, как на тесте. В остальных режимах ответ виден сразу.
+        {readinessLabel(score)}. Настоящий Driver Theory Test категории A: 40 вопросов, 45 минут, сдать нужно 35. Ответ виден сразу после нажатия во всех режимах. В пробном экзамене можно выключить «Мгновенную проверку» — тогда всё как на настоящем тесте, с разбором в конце.
       </p>
       {active ? (
         <div className="card">

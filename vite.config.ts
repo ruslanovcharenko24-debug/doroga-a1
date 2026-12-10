@@ -39,7 +39,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: "doroga-a-v4",
+        cacheId: "doroga-a-v5",
         globPatterns: ["**/*.{js,css,html,svg,png,json,webmanifest}"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [new RegExp(`^${base}data/`)],

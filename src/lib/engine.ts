@@ -99,6 +99,8 @@ export interface Session {
   flagged: boolean[];
   index: number;
   submitted: boolean;
+  /** Show right/wrong feedback as soon as an option is tapped. Practice modes: always true. */
+  instant?: boolean;
 }
 
 export interface Settings {
@@ -310,6 +312,7 @@ export function makeSession(
   ids: string[],
   questions: Question[],
   category?: string,
+  instant = true,
 ): Session {
   const byId = new Map(questions.map((q) => [q.id, q]));
   const id = `${mode}-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -335,7 +338,12 @@ export function makeSession(
     flagged: items.map(() => false),
     index: 0,
     submitted: false,
+    instant: mode === "exam" ? instant : true,
   };
+}
+
+export function instantFeedback(session: Session): boolean {
+  return session.mode !== "exam" || session.instant === true;
 }
 
 export interface CatStat {

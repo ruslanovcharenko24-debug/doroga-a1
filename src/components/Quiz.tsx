@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Sign } from "../signs/Sign";
-import { categoryLabel, formatClock, type Question, type Session } from "../lib/engine";
+import { categoryLabel, formatClock, instantFeedback, type Question, type Session } from "../lib/engine";
 import { canSpeak, speak, stopSpeak } from "../lib/speech";
 
 const RU_KEY = "doroga-a:show-ru";
@@ -80,7 +80,8 @@ export function Quiz({
   };
   const picked = session.answers[session.index];
   const locked = session.locked[session.index];
-  const show = locked && session.mode !== "exam";
+  const instant = instantFeedback(session);
+  const show = locked && instant;
 
   return (
     <div className="stack">
@@ -151,6 +152,7 @@ export function Quiz({
               className={cls}
               type="button"
               disabled={show}
+              aria-pressed={selected}
               onClick={() => onChoose(display)}
             >
               <span className="key">{KEYS[display]}</span>
@@ -163,9 +165,16 @@ export function Quiz({
         })}
       </div>
       {show ? (
-        <div className="explain" aria-live="polite">
-          <b>{picked === q.correct ? "Верно" : "Неверно"}</b>
-          {q.explanation}
+        <div className={picked === q.correct ? "feedback good" : "feedback bad"} role="status" aria-live="polite">
+          <b className="banner">{picked === q.correct ? "✓ Правильно" : "✗ Неправильно"}</b>
+          <p className="correct-line">
+            <b>Правильный ответ:</b> <span lang="en">{q.options[q.correct]}</span>
+            {q.ru ? <small className="ru-line">{q.ru.options[q.correct]}</small> : null}
+          </p>
+          <p className="why">
+            <b>Почему: </b>
+            {q.explanation}
+          </p>
         </div>
       ) : null}
       <div className="quiz-foot">
@@ -173,11 +182,15 @@ export function Quiz({
           Назад
         </button>
         {session.index < session.items.length - 1 ? (
-          <button className="primary" type="button" onClick={() => onGoto(session.index + 1)} disabled={session.mode !== "exam" && !show && picked === null}>
-            Дальше
+          <button className="primary next-big" type="button" onClick={() => onGoto(session.index + 1)} disabled={instant && !show}>
+            Далее
+          </button>
+        ) : instant ? (
+          <button className="primary next-big" type="button" onClick={onSubmit} disabled={!show}>
+            {session.mode === "exam" ? "Завершить экзамен" : "Итоги"}
           </button>
         ) : (
-          <button className="primary" type="button" onClick={() => setSheet(true)} disabled={session.mode !== "exam" && !show && picked === null}>
+          <button className="primary next-big" type="button" onClick={() => setSheet(true)}>
             К итогам
           </button>
         )}
@@ -196,7 +209,7 @@ export function Quiz({
                 const qq = byId.get(it.qid);
                 const ans = session.answers[i];
                 let cls = "dot";
-                if (session.submitted && qq) cls += ans === qq.correct ? " good" : " bad";
+                if ((session.submitted || (instant && session.locked[i])) && qq) cls += ans === qq.correct ? " good" : " bad";
                 else if (ans !== null) cls += " on";
                 else cls += " empty";
                 if (session.flagged[i]) cls += " flag";
