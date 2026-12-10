@@ -38,6 +38,9 @@ export interface Question {
   correct: number;
   explanation: string;
   sign?: string | null;
+  image?: string | null;
+  real?: boolean;
+  ru?: { question: string; options: string[] };
 }
 
 export interface VerbalQuestion {
@@ -115,6 +118,7 @@ export interface Progress {
 }
 
 export function categoryLabel(id: string): string {
+  if (id === "real") return "Реальные вопросы (DTT Bike)";
   return CATEGORIES.find((c) => c.id === id)?.label ?? id;
 }
 

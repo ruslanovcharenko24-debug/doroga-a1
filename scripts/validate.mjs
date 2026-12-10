@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,8 +20,17 @@ for (const q of questions) {
   if (ids.has(q.id)) errors.push(`dup ${q.id}`);
   ids.add(q.id);
   if (!cats.includes(q.category)) errors.push(`cat ${q.id}`);
-  if (!Array.isArray(q.options) || q.options.length !== 4) errors.push(`opts ${q.id}`);
-  if (q.correct < 0 || q.correct > 3) errors.push(`correct ${q.id}`);
+  const n = Array.isArray(q.options) ? q.options.length : 0;
+  if (n < 3 || n > 4) errors.push(`opts ${q.id}`);
+  if (q.correct < 0 || q.correct >= n) errors.push(`correct ${q.id}`);
+  if (new Set(q.options).size !== n) errors.push(`dup option ${q.id}`);
+  if (!/[a-z]/i.test(q.question) || /[а-яё]/i.test(q.question)) errors.push(`question not English ${q.id}`);
+  if (q.options.some((o) => /[а-яё]/i.test(o))) errors.push(`option not English ${q.id}`);
+  if (!q.real && q.options.some((o) => !/[.!?]$/.test(o))) errors.push(`option without full stop ${q.id}`);
+  if (!q.ru || !q.ru.question || q.ru.options?.length !== n) errors.push(`ru ${q.id}`);
+  if (q.ru && !/[а-яё]/i.test(q.ru.question)) errors.push(`ru not Russian ${q.id}`);
+  if (!/[а-яё]/i.test(q.explanation)) errors.push(`explanation not Russian ${q.id}`);
+  if (q.image && !existsSync(join(root, "public/img", q.image))) errors.push(`image ${q.id} ${q.image}`);
   if (!q.explanation || q.explanation.length < 80) errors.push(`expl ${q.id}`);
   if (q.sign && !q.sign.startsWith("speed-") && !signs.has(q.sign)) errors.push(`sign ${q.id} ${q.sign}`);
 }
@@ -35,6 +44,8 @@ for (const item of verbal) {
 if (verbal.length < 30) errors.push("verbal short");
 const counts = Object.fromEntries(cats.map((c) => [c, questions.filter((q) => q.category === c).length]));
 console.log(counts);
+console.log(`pictures ${questions.filter((q) => q.image).length}, real ${questions.filter((q) => q.real).length}`);
+if (counts.moto < 60) errors.push(`moto only ${counts.moto}`);
 if (errors.length) {
   console.error(errors.slice(0, 40).join("\n"));
   process.exit(1);

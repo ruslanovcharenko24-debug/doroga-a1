@@ -8,8 +8,10 @@ import { vehicle } from "./vehicle.mjs";
 import { moto } from "./moto.mjs";
 import { legal } from "./legal.mjs";
 import { firstaid } from "./firstaid.mjs";
+import { moto2 } from "./moto2.mjs";
+import { real } from "./real.mjs";
 
 export const questions = [
   ...speed, ...signs, ...rules, ...priority, ...alertness,
-  ...hazard, ...vehicle, ...moto, ...legal, ...firstaid,
+  ...hazard, ...vehicle, ...moto, ...moto2, ...real, ...legal, ...firstaid,
 ];

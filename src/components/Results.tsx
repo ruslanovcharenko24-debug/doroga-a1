@@ -105,11 +105,18 @@ export function Review({
                 <Sign id={q.sign} size={120} />
               </div>
             ) : null}
-            <h2>{q.question}</h2>
+            {q.image ? (
+              <div className="sign-stage picture-stage">
+                <img src={`${import.meta.env.BASE_URL}img/${q.image}`} alt="" width={240} height={156} />
+              </div>
+            ) : null}
+            <h2 lang="en">{q.question}</h2>
+            {q.ru ? <p className="ru-line">{q.ru.question}</p> : null}
             <p className={good ? "pass" : "fail"}>
               <b>{good ? "Ваш ответ верный" : ans === null ? "Нет ответа" : "Ваш ответ неверный"}.</b>{" "}
-              {ans !== null && ans !== q.correct ? `Вы выбрали: ${q.options[ans]}. ` : ""}
-              Верно: {q.options[q.correct]}.
+              {ans !== null && ans !== q.correct ? `Вы выбрали: ${q.options[ans]}${q.ru ? ` (${q.ru.options[ans]})` : ""} ` : ""}
+              Верно: {q.options[q.correct]}
+              {q.ru ? ` (${q.ru.options[q.correct]})` : ""}
             </p>
             <p className="fine">{q.explanation}</p>
           </article>

@@ -99,8 +99,8 @@ export function App() {
       else if (mode === "quick") ids = pickBalanced(questions, 10, rng);
       else if (mode === "mistakes") ids = shuffle(mistakeIds(questions, progress), rng);
       else if (mode === "bookmarks") ids = shuffle(progress.bookmarks.filter((id) => byId.has(id)), rng);
-      else if (mode === "category" && category && isCategory(category)) {
-        const pool = questions.filter((q) => q.category === category).map((q) => q.id);
+      else if (mode === "category" && category && (isCategory(category) || category === "real")) {
+        const pool = questions.filter((q) => (category === "real" ? q.real : q.category === category)).map((q) => q.id);
         const shuffled = shuffle(pool, rng);
         ids = count === "all" ? shuffled : shuffled.slice(0, count ?? 20);
       }
@@ -314,7 +314,7 @@ export function App() {
           />
         ) : null}
         {screen === "categories" ? (
-          <Categories progress={progress} questions={questions} onStart={(category: Category, count) => start("category", category, count)} />
+          <Categories progress={progress} questions={questions} onStart={(category: Category | "real", count) => start("category", category, count)} />
         ) : null}
         {screen === "signs" ? <SignAtlas /> : null}
         {screen === "glossary" ? <Glossary /> : null}

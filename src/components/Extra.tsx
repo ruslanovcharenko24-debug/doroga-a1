@@ -11,12 +11,26 @@ export function Categories({
 }: {
   progress: Progress;
   questions: Question[];
-  onStart: (category: Category, count: number | "all") => void;
+  onStart: (category: Category | "real", count: number | "all") => void;
 }) {
   const cats = categoryStats(questions, progress);
+  const real = questions.filter((q) => q.real);
   return (
     <div className="stack">
       <h1 className="question">Разделы</h1>
+      {real.length ? (
+        <article className="card">
+          <h2>Реальные вопросы (DTT Bike)</h2>
+          <p className="fine muted">
+            Вопросы в формулировке экзамена, {real.length} шт. Они же входят в пробный экзамен.
+          </p>
+          <div className="row">
+            <button className="primary" type="button" onClick={() => onStart("real", "all")}>
+              Пройти все
+            </button>
+          </div>
+        </article>
+      ) : null}
       {CATEGORIES.map((c) => {
         const row = cats[c.id];
         const pct = row?.attempts ? Math.round((row.correct / row.attempts) * 100) : 0;

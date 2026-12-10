@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { Sign } from "../signs/Sign";
 import { categoryLabel, formatClock, type Question, type Session } from "../lib/engine";
+import { canSpeak, speak, stopSpeak } from "../lib/speech";
 
-const KEYS = ["А", "Б", "В", "Г"];
+const RU_KEY = "doroga-a:show-ru";
+const imgSrc = (name: string) => `${import.meta.env.BASE_URL}img/${name}`;
+
+const KEYS = ["A", "B", "C", "D"];
 
 export function Quiz({
   session,
@@ -28,6 +32,24 @@ export function Quiz({
   onExit: () => void;
 }) {
   const [sheet, setSheet] = useState(false);
+  const [ruAll, setRuAll] = useState(() => {
+    try {
+      return localStorage.getItem(RU_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [ruOnce, setRuOnce] = useState<string | null>(null);
+  const toggleRu = () => {
+    const next = !ruAll;
+    setRuAll(next);
+    setRuOnce(null);
+    try {
+      localStorage.setItem(RU_KEY, next ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
   const byId = new Map(questions.map((q) => [q.id, q]));
   const item = session.items[session.index];
   const q = item ? byId.get(item.qid) : undefined;
@@ -48,7 +70,14 @@ export function Quiz({
     return () => window.removeEventListener("keydown", onKey);
   }, [q, onChoose, onFlag, onGoto, session.index, session.items.length]);
 
+  useEffect(() => () => stopSpeak(), [session.index]);
+
   if (!q || !item) return null;
+  const showRu = !!q.ru && (ruAll || ruOnce === q.id);
+  const readAloud = () => {
+    const opts = item.order.map((original, display) => `${KEYS[display]}. ${q.options[original]}`).join(" ");
+    speak(`${q.question} ${opts}`, "en-IE", 0.92);
+  };
   const picked = session.answers[session.index];
   const locked = session.locked[session.index];
   const show = locked && session.mode !== "exam";
@@ -85,7 +114,30 @@ export function Quiz({
           <Sign id={q.sign} size={168} />
         </div>
       ) : null}
-      <h1 className="question">{q.question}</h1>
+      {q.image ? (
+        <div className="sign-stage picture-stage">
+          <img src={imgSrc(q.image)} alt="Иллюстрация к вопросу, жёлтая стрелка указывает на деталь" width={320} height={208} />
+        </div>
+      ) : null}
+      <h1 className="question" lang="en">
+        {q.question}
+      </h1>
+      {showRu && q.ru ? <p className="ru-line">{q.ru.question}</p> : null}
+      <div className="row lang-tools">
+        {q.ru ? (
+          <button className="ghost small" type="button" onClick={() => setRuOnce(ruOnce === q.id ? null : q.id)} aria-pressed={showRu}>
+            {showRu ? "Скрыть перевод" : "Перевод"}
+          </button>
+        ) : null}
+        <button className="ghost small" type="button" onClick={toggleRu} aria-pressed={ruAll}>
+          RU всегда: {ruAll ? "вкл" : "выкл"}
+        </button>
+        {canSpeak() ? (
+          <button className="ghost small" type="button" onClick={readAloud} aria-label="Прочитать вопрос по-английски">
+            🔊 EN
+          </button>
+        ) : null}
+      </div>
       <div className="options" role="listbox" aria-label="Варианты ответа">
         {item.order.map((original, display) => {
           const selected = picked === original;
@@ -102,7 +154,10 @@ export function Quiz({
               onClick={() => onChoose(display)}
             >
               <span className="key">{KEYS[display]}</span>
-              <span>{q.options[original]}</span>
+              <span className="opt-text">
+                <span lang="en">{q.options[original]}</span>
+                {showRu && q.ru ? <small className="ru-line">{q.ru.options[original]}</small> : null}
+              </span>
             </button>
           );
         })}
@@ -127,7 +182,7 @@ export function Quiz({
           </button>
         )}
       </div>
-      <p className="fine muted">На Mac клавиши 1–4 выбирают ответ, стрелки листают, F ставит флажок на экзамене.</p>
+      <p className="fine muted">На Mac клавиши 1–4 выбирают ответ (A–D), стрелки листают, F ставит флажок на экзамене.</p>
       {sheet ? (
         <div className="modal-back" role="presentation" onClick={() => setSheet(false)}>
           <div className="modal" role="dialog" aria-modal="true" aria-label="Список вопросов" onClick={(e) => e.stopPropagation()}>
