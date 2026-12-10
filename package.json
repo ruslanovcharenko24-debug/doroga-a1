@@ -1,0 +1,27 @@
+{
+  "name": "doroga-a",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "vite",
+    "build": "node scripts/build-data.mjs && tsc -b --pretty false && vite build",
+    "build:pages": "GITHUB_PAGES=true npm run build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "validate": "node scripts/build-data.mjs && node scripts/validate.mjs",
+    "test": "node scripts/build-data.mjs && node scripts/validate.mjs && node --experimental-strip-types scripts/engine.test.ts"
+  },
+  "dependencies": {
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.7",
+    "vite-plugin-pwa": "^1.2.0"
+  }
+}
