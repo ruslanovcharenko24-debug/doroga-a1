@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 const pages = process.env.GITHUB_PAGES === "true";
-const base = pages ? "/doroga-a/" : "/";
+const base = pages ? "/doroga-a1/" : "/";
 
 export default defineConfig({
   base,

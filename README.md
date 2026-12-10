@@ -23,9 +23,9 @@
 
 Прогресс хранится в браузере. В разделе «Ещё» его можно скачать и загрузить обратно.
 
-Сайт: https://ruslanovcharenko24-debug.github.io/doroga-a/
+Сайт: https://ruslanovcharenko24-debug.github.io/doroga-a1/
 
-Сборка для GitHub Pages кладёт приложение в подпуть `/doroga-a/`: `base`, `manifest.start_url`, `manifest.scope` и адрес service worker. Локально `npm run dev` по-прежнему открывается в корне. Публикация идёт из ветки `main` workflow-ом `.github/workflows/pages.yml`.
+Сборка для GitHub Pages кладёт приложение в подпуть `/doroga-a1/`: `base`, `manifest.start_url`, `manifest.scope` и адрес service worker. Локально `npm run dev` по-прежнему открывается в корне. Публикация идёт из ветки `main` workflow-ом `.github/workflows/pages.yml`.
 
 ## Запуск
 

@@ -30,7 +30,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build for /doroga-a/
+      - name: Build for /doroga-a1/
         run: npm run build:pages
 
       - name: SPA fallback
