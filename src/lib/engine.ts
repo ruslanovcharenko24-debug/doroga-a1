@@ -317,7 +317,10 @@ export function makeSession(
     .filter((qid) => byId.has(qid))
     .map((qid) => ({
       qid,
-      order: optionOrder(`${id}:${qid}`, byId.get(qid)!.options.length),
+      // Real DTT questions keep the option order exactly as on the exam screen.
+      order: byId.get(qid)!.real
+        ? Array.from({ length: byId.get(qid)!.options.length }, (_, i) => i)
+        : optionOrder(`${id}:${qid}`, byId.get(qid)!.options.length),
     }));
   const now = Date.now();
   return {

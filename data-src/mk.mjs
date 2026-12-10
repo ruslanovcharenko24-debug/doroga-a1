@@ -56,4 +56,19 @@ export const qb = (id, category, en, ru, explanation, extra = {}) => {
   };
 };
 
+// Real DTT question: options exactly in the on-screen order from Ruslan's screenshots.
+// en/ru = [[question], [opt1, opt2, ...]], correct = index (0-based) of the right option as shown.
+export const qr = (id, category, en, ru, correct, explanation, extra = {}) => {
+  const n = en[1].length;
+  if (ru[1].length !== n || n < 3 || n > 4) throw new Error(`${id}: bad options`);
+  if (correct < 0 || correct >= n) throw new Error(`${id}: bad correct`);
+  return {
+    id, category, question: en[0][0], options: [...en[1]], correct, explanation,
+    sign: extra.sign ?? null,
+    image: extra.image ?? null,
+    real: true,
+    ru: { question: ru[0][0], options: [...ru[1]] },
+  };
+};
+
 export const v = (id, kind, prompt, model, keywords, sign = null) => ({ id, kind, prompt, model, keywords, sign });
