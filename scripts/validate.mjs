@@ -6,15 +6,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const questions = JSON.parse(readFileSync(join(root, "public/data/questions.json"), "utf8"));
 const verbal = JSON.parse(readFileSync(join(root, "public/data/verbal.json"), "utf8"));
 const cats = ["rules", "signs", "speed", "priority", "alertness", "hazard", "vehicle", "moto", "legal", "firstaid"];
-const signs = new Set([
-  "stop", "yield", "no-entry", "no-left", "no-right", "no-overtaking", "no-parking", "clearway", "rural-speed",
-  "keep-left", "keep-right", "ahead-only", "turn-left", "turn-right", "roundabout", "no-pedestrians", "no-cycles", "one-way",
-  "motorway", "end-motorway", "national", "parking", "hospital", "bus-lane", "w-roundabout", "w-bend-l", "w-bend-r", "w-double",
-  "w-crossroads", "w-side-l", "w-side-r", "w-slippery", "w-children", "w-pedestrians", "w-lights", "w-works", "w-two-way",
-  "w-animals", "w-steep", "w-uneven", "w-wind", "w-cycles", "w-narrow", "w-hump", "w-quay", "w-merge",
-]);
+// Sign ids come from src/signs/catalog.ts; every sign must have its SVG file(s) on disk.
+const catalogSrc = readFileSync(join(root, "src/signs/catalog.ts"), "utf8");
+const signs = new Set();
+const signErrors = [];
+for (const m of catalogSrc.matchAll(/id: "([^"]+)", code: "[^"]+", official: "[^"]+", files: \[([^\]]*)\]/g)) {
+  signs.add(m[1]);
+  for (const f of m[2].split(",").map((x) => x.trim().replace(/"/g, "")).filter(Boolean)) {
+    if (!existsSync(join(root, "public/img/signs", `${f}.svg`))) signErrors.push(`sign file ${m[1]} ${f}.svg`);
+  }
+}
+if (signs.size < 40) signErrors.push(`catalog parsed only ${signs.size} signs`);
 const ids = new Set();
-const errors = [];
+const errors = [...signErrors];
 if (questions.length < 250) errors.push(`only ${questions.length} questions`);
 for (const q of questions) {
   if (ids.has(q.id)) errors.push(`dup ${q.id}`);
@@ -32,14 +36,14 @@ for (const q of questions) {
   if (!/[а-яё]/i.test(q.explanation)) errors.push(`explanation not Russian ${q.id}`);
   if (q.image && !existsSync(join(root, "public/img", q.image))) errors.push(`image ${q.id} ${q.image}`);
   if (!q.explanation || q.explanation.length < 80) errors.push(`expl ${q.id}`);
-  if (q.sign && !q.sign.startsWith("speed-") && !signs.has(q.sign)) errors.push(`sign ${q.id} ${q.sign}`);
+  if (q.sign && !signs.has(q.sign)) errors.push(`sign ${q.id} ${q.sign}`);
 }
 const vids = new Set();
 for (const item of verbal) {
   if (vids.has(item.id)) errors.push(`vdup ${item.id}`);
   vids.add(item.id);
   if (!item.keywords?.length) errors.push(`kw ${item.id}`);
-  if (item.sign && !item.sign.startsWith("speed-") && !signs.has(item.sign)) errors.push(`vsign ${item.id}`);
+  if (item.sign && !signs.has(item.sign)) errors.push(`vsign ${item.id}`);
 }
 if (verbal.length < 30) errors.push("verbal short");
 const counts = Object.fromEntries(cats.map((c) => [c, questions.filter((q) => q.category === c).length]));

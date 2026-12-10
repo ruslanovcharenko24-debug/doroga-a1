@@ -161,7 +161,7 @@ export function Home({
         </button>
       </article>
       <p className="disclaimer">
-        Дорога A дополняет официальные материалы RSA и не заменяет Rules of the Road, запись на theorytest.ie и консультацию NDLS. Это не приложение RSA и не копия DTT. Знаки нарисованы заново по открытой системе ирландских знаков.
+        Дорога A дополняет официальные материалы RSA и не заменяет Rules of the Road, запись на theorytest.ie и консультацию NDLS. Это не приложение RSA и не копия DTT. Изображения знаков — официальные ирландские знаки из Wikimedia Commons (общественное достояние), источники в img/signs/CREDITS.md.
       </p>
     </div>
   );

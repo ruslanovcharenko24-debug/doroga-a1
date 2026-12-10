@@ -63,7 +63,7 @@ export function SignAtlas() {
     <div className="stack">
       <h1 className="question">Атлас знаков</h1>
       <p className="fine muted">
-        Рисунки авторские и повторяют открытую систему ирландских знаков: красный круг — запрет или предел, синий круг — обязанность, жёлтый ромб — предупреждение. Это не сканы коммерческого банка и не официальные плашки RSA.
+        Это официальные ирландские знаки из Traffic Signs Manual (Department of Transport). Файлы взяты из Wikimedia Commons (общественное достояние) и хранятся в приложении, поэтому работают офлайн. Код знака (RUS, W, F, P) указан под рисунком.
       </p>
       {groups.map((group) => (
         <section key={group} className="stack">
@@ -73,6 +73,7 @@ export function SignAtlas() {
               <button className="sign-card" type="button" key={s.id} onClick={() => setOpen(s.id)}>
                 <Sign id={s.id} size={96} title={s.title} />
                 <b>{s.title}</b>
+                <span className="fine muted">{s.code}</span>
               </button>
             ))}
           </div>
@@ -85,6 +86,7 @@ export function SignAtlas() {
               <Sign id={current.id} size={160} title={current.title} />
             </div>
             <h2>{current.title}</h2>
+            <p className="fine muted">{current.code} · {current.official}</p>
             <p>{current.meaning}</p>
             <button className="primary" type="button" onClick={() => setOpen(null)}>
               Закрыть
