@@ -49,7 +49,8 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetch("/data/questions.json"), fetch("/data/verbal.json")])
+    const dataBase = import.meta.env.BASE_URL;
+    Promise.all([fetch(`${dataBase}data/questions.json`), fetch(`${dataBase}data/verbal.json`)])
       .then(async ([qRes, vRes]) => {
         if (!qRes.ok || !vRes.ok) throw new Error("Не удалось загрузить банк");
         const qJson = parseQuestions(await qRes.json());
